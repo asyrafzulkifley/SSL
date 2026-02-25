@@ -1,0 +1,248 @@
+### Step 1: Importing the libraries
+import pandas as pd
+import numpy as np
+import time
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import MinMaxScaler, StandardScaler, LabelEncoder, RobustScaler
+from intelelm import ElmRegressor, ElmClassifier, MhaElmRegressor, MhaElmClassifier, get_dataset
+
+
+
+#### Step 2: Reading the dataset
+data = pd.read_csv('FESEL7.csv')
+
+X = data.iloc[:, 0:6].values
+y = data.iloc[:, 6].values
+print(data.head())
+print(data.describe())
+
+
+#### Step 3: Next, split dataset into train and test set
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=437, random_state=123, shuffle=False)
+
+
+#### Step 5: Fitting ELM-based model to the dataset
+np.random.seed(120) 
+##### 5.1: Use standard ELM model for regression problem
+regressor_ORI = ElmRegressor(hidden_size=2, act_name="sigmoid", seed=142)
+regressor_ORI.fit(X_train, y_train)
+
+#### Step 6: Predicting a new result
+
+start_ts = time.time()
+y_pred_ORI = regressor_ORI.predict(X_test)
+end_ts = time.time()
+print(f"Prediction Time [s]: {(end_ts-start_ts):.3f}")
+y_train_ORI = regressor_ORI.predict(X_train)
+y_all_ORI = regressor_ORI.predict(X_all)
+
+
+
+#### Step 7: Calculate metrics using score or scores functions.
+print("Try my evaluate functions")
+print(regressor_ORI.evaluate(y_train, y_train_ORI, list_metrics=("RMSE", "NSE", "R", "R2", "RSQ", "MAPE", "MAE", "MAPE", "R2", "R", "WI", "CI", "KGE", "NRMSE")))
+
+print("Try my evaluate functions")
+print(regressor_ORI.evaluate(y_test, y_pred_ORI, list_metrics=("RMSE", "NSE", "R", "R2", "RSQ", "MAPE", "MAE", "MAPE", "R2", "R", "WI", "CI", "KGE", "NRMSE")))
+
+
+np.random.seed(127) 
+opt_paras_OriginalFOX = {"name": "FOX", "epoch": 10, "pop_size": 30}
+regressor_OriginalFOX = MhaElmRegressor(hidden_size=2, act_name="sigmoid", obj_name="RMSE", optimizer="OriginalFOX", optimizer_paras=opt_paras_OriginalFOX, seed=142)
+start_ts = time.time()
+#regressor_OriginalFOX.fit(X_train, y_train)
+regressor_OriginalFOX.fit(X_train, y_train)
+
+end_ts = time.time()
+print(f"Prediction Time [s]: {(end_ts-start_ts):.3f}")
+score_OriginalFOX = regressor_OriginalFOX.score(X_test, y_test)
+
+## Get parameters for model
+print(regressor_OriginalFOX.get_params())
+
+## Get weights of neural network (ELM network)
+print(regressor_OriginalFOX.network.get_weights())
+
+regressor_OriginalFOX
+
+
+#### Step 6: Predicting a new result
+y_pred_OriginalFOX = regressor_OriginalFOX.predict(X_test)
+y_train_OriginalFOX = regressor_OriginalFOX.predict(X_train)
+y_all_OriginalFOX = regressor_OriginalFOX.predict(X_all)
+
+
+#### Step 7: Calculate metrics using score or scores functions.
+print("Try my evaluate functions")
+print(regressor_OriginalFOX.evaluate(y_train, y_train_OriginalFOX, list_metrics=("RMSE", "NSE", "R", "R2", "RSQ", "MAPE", "MAE", "MAPE", "R2", "R", "WI", "CI", "KGE", "NRMSE")))
+
+print("Try my evaluate functions")
+print(regressor_OriginalFOX.evaluate(y_test, y_pred_OriginalFOX, list_metrics=("RMSE", "NSE", "R", "R2", "RSQ", "MAPE", "MAE", "MAPE", "R2", "R", "WI", "CI", "KGE", "NRMSE")))
+
+
+#### Save results
+regressor_OriginalFOX.save_loss_train(save_path="FESEL_555_ENSEMBLE", filename="loss_train_OriginalFOX_FESEL_555.csv")
+regressor_OriginalFOX.save_metrics(y_test, y_pred_OriginalFOX, list_metrics=("R2", "R", "WI", "CI", "KGE", "NRMSE", "MAPE", "MAE", "MAPE", "RMSE", "NSE", "R", "R2", "RSQ"), save_path="FESEL_555_ENSEMBLE", filename="metrics_OriginalFOX_test_FESEL_555.csv")
+regressor_OriginalFOX.save_metrics(y_train, y_train_OriginalFOX, list_metrics=("R2", "R", "WI", "CI", "KGE", "NRMSE", "MAPE", "MAE", "MAPE", "RMSE", "NSE", "R", "R2", "RSQ"), save_path="FESEL_555_ENSEMBLE", filename="metrics_OriginalFOX_train_FESEL_555.csv")
+
+
+
+np.random.seed(127) 
+opt_paras_OriginalAOA = {"name": "OriginalAOA", "epoch": 10, "pop_size": 30}
+regressor_OriginalAOA = MhaElmRegressor(hidden_size=2, act_name="sigmoid", obj_name="RMSE", optimizer="OriginalAOA", optimizer_paras=opt_paras_OriginalAOA, seed=142)
+
+start_ts = time.time()
+
+regressor_OriginalAOA.fit(X_train, y_train)
+end_ts = time.time()
+print(f"Prediction Time [s]: {(end_ts-start_ts):.3f}")
+score_OriginalAOA = regressor_OriginalAOA.score(X_test, y_test)
+
+
+## Get parameters for model
+print(regressor_OriginalAOA.get_params())
+
+## Get weights of neural network (ELM network)
+print(regressor_OriginalAOA.network.get_weights())
+
+
+#### Step 7: Calculate metrics using score or scores functions.
+print("Try my evaluate functions")
+print(regressor_OriginalAOA.evaluate(y_train, y_train_OriginalAOA, list_metrics=("RMSE", "NSE", "R", "R2", "RSQ", "MAPE", "MAE", "MAPE", "R2", "R", "WI", "CI", "KGE", "NRMSE")))
+print("Try my evaluate functions")
+print(regressor_OriginalAOA.evaluate(y_test, y_pred_OriginalAOA, list_metrics=("RMSE", "NSE", "R", "R2", "RSQ", "MAPE", "MAE", "MAPE", "R2", "R", "WI", "CI", "KGE", "NRMSE")))
+
+
+np.random.seed(127) 
+opt_paras_OriginalFBIO = {"name": "OriginalFBIO", "epoch": 10, "pop_size": 30}
+regressor_OriginalFBIO = MhaElmRegressor(hidden_size=2, act_name="sigmoid", obj_name="RMSE", optimizer="OriginalFBIO", optimizer_paras=opt_paras_OriginalFBIO, seed=142)
+
+start_ts = time.time()
+
+regressor_OriginalFBIO.fit(X_train, y_train)
+end_ts = time.time()
+print(f"Prediction Time [s]: {(end_ts-start_ts):.3f}")
+
+score_OriginalFBIO = regressor_OriginalFBIO.score(X_test, y_test)
+
+
+#### Step 6: Predicting a new result
+y_train_OriginalFBIO = regressor_OriginalFBIO.predict(X_train)
+y_pred_OriginalFBIO = regressor_OriginalFBIO.predict(X_test)
+y_all_OriginalFBIO = regressor_OriginalFBIO.predict(X_all)
+
+
+#### Step 7: Calculate metrics using score or scores functions.
+
+print("Try my evaluate functions")
+print(regressor_OriginalFBIO.evaluate(y_train, y_train_OriginalFBIO, list_metrics=("RMSE", "NSE", "R", "R2", "RSQ", "MAPE", "MAE", "MAPE", "R2", "R", "WI", "CI", "KGE", "NRMSE")))
+print("Try my evaluate functions")
+print(regressor_OriginalFBIO.evaluate(y_test, y_pred_OriginalFBIO, list_metrics=("RMSE", "NSE", "R", "R2", "RSQ", "MAPE", "MAE", "MAPE", "R2", "R", "WI", "CI", "KGE", "NRMSE")))
+
+
+
+from sklearn.linear_model import ElasticNet
+
+# Make predictions on the training set
+FOX_pred_train = FOX.predict(X_train)
+AOA_pred_train = AOA.predict(X_train)
+FBIO_pred_train = FBIO.predict(X_train)
+
+# Make predictions on the validation set
+FOX_pred_test = FOX.predict(X_test)
+AOA_pred_test = AOA.predict(X_test)
+FBIO_pred_test = FBIO.predict(X_test)
+
+
+# Combine the predictions of the base models into a single feature matrix
+X_train_meta1 = np.column_stack((FOX_pred_train, AOA_pred_train))
+X_train_meta2 = np.column_stack((AOA_pred_train, FBIO_pred_train))
+X_train_meta3 = np.column_stack((FOX_pred_train, FBIO_pred_train))
+X_train_meta4 = np.column_stack((FOX_pred_train, AOA_pred_train, FBIO_pred_train))
+
+# Train the meta-model on the combined feature matrix and the target values
+meta_model_train1 = ElasticNet()
+meta_model_train1.fit(X_train_meta1, y_train)
+meta_model_train2 = ElasticNet()
+meta_model_train2.fit(X_train_meta2, y_train)
+meta_model_train3 = ElasticNet()
+meta_model_train3.fit(X_train_meta3, y_train)
+meta_model_train4 = ElasticNet()
+meta_model_train4.fit(X_train_meta4, y_train)
+
+
+# Make a prediction using the meta-model
+y_train_pred_stack1 = meta_model_train1.predict(X_train_meta1)
+y_train_pred_stack2 = meta_model_train2.predict(X_train_meta2)
+y_train_pred_stack3 = meta_model_train3.predict(X_train_meta3)
+y_train_pred_stack4 = meta_model_train4.predict(X_train_meta4)
+
+# Combine the predictions of the base models into a single feature matrix
+X_test_meta1 = np.column_stack((FOX_pred_test, AOA_pred_test))
+X_test_meta2 = np.column_stack((AOA_pred_test, FBIO_pred_test))
+X_test_meta3 = np.column_stack((FOX_pred_test, FBIO_pred_test))
+X_test_meta4 = np.column_stack((FOX_pred_test, AOA_pred_test, FBIO_pred_test))
+
+# Train the meta-model on the combined feature matrix and the target values
+meta_model_test1 = ElasticNet()
+meta_model_test1.fit(X_test_meta1, y_test)
+meta_model_test2 = ElasticNet()
+meta_model_test2.fit(X_test_meta2, y_test)
+meta_model_test3 = ElasticNet()
+meta_model_test3.fit(X_test_meta3, y_test)
+meta_model_test4 = ElasticNet()
+meta_model_test4.fit(X_test_meta4, y_test)
+
+# Make a prediction using the meta-model
+y_test_pred_stack1 = meta_model_test1.predict(X_test_meta1)
+y_test_pred_stack2 = meta_model_test2.predict(X_test_meta2)
+y_test_pred_stack3 = meta_model_test3.predict(X_test_meta3)
+y_test_pred_stack4 = meta_model_test4.predict(X_test_meta4)
+
+
+from permetrics.regression import RegressionMetric
+
+evaluator_train_stack1 = RegressionMetric(y_train, y_train_pred_stack1, decimal=5)
+evaluator_train_stack2 = RegressionMetric(y_train, y_train_pred_stack2, decimal=5)
+evaluator_train_stack3 = RegressionMetric(y_train, y_train_pred_stack3, decimal=5)
+evaluator_train_stack4 = RegressionMetric(y_train, y_train_pred_stack4, decimal=5)
+
+## 1. Get list metrics by using loop
+list_metrics = [ "RMSE", "MAE", "MAPE", "NSE", "R", "R2", "RSQ", "WI", "CI", "KGE", "NRMSE"]
+
+
+dict_result_train_stack1 = evaluator_train_stack1.get_metrics_by_list_names(list_metrics)
+print(dict_result_train_stack1)
+
+dict_result_train_stack2 = evaluator_train_stack2.get_metrics_by_list_names(list_metrics)
+print(dict_result_train_stack2)
+
+dict_result_train_stack3 = evaluator_train_stack3.get_metrics_by_list_names(list_metrics)
+print(dict_result_train_stack3)
+
+dict_result_train_stack4 = evaluator_train_stack4.get_metrics_by_list_names(list_metrics)
+print(dict_result_train_stack4)
+
+
+
+evaluator_test_stack1 = RegressionMetric(y_test, y_test_pred_stack1, decimal=5)
+evaluator_test_stack2 = RegressionMetric(y_test, y_test_pred_stack2, decimal=5)
+evaluator_test_stack3 = RegressionMetric(y_test, y_test_pred_stack3, decimal=5)
+evaluator_test_stack4 = RegressionMetric(y_test, y_test_pred_stack4, decimal=5)
+
+## 1. Get list metrics by using loop
+list_metrics = [ "RMSE", "MAE", "MAPE", "NSE", "R", "R2", "RSQ", "WI", "CI", "KGE", "NRMSE"]
+
+
+dict_result_test_stack1 = evaluator_test_stack1.get_metrics_by_list_names(list_metrics)
+print(dict_result_test_stack1)
+
+dict_result_test_stack2 = evaluator_test_stack2.get_metrics_by_list_names(list_metrics)
+print(dict_result_test_stack2)
+
+dict_result_test_stack3 = evaluator_test_stack3.get_metrics_by_list_names(list_metrics)
+print(dict_result_test_stack3)
+
+dict_result_test_stack4 = evaluator_test_stack4.get_metrics_by_list_names(list_metrics)
+print(dict_result_test_stack4)
+
